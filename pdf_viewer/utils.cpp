@@ -44,6 +44,10 @@
 
 extern std::wstring LIBGEN_ADDRESS;
 extern std::wstring GOOGLE_SCHOLAR_ADDRESS;
+extern std::wstring LLM_URL_PRIMARY;
+extern std::wstring LLM_URL_SECONDARY;
+extern int LLM_INCLUDE_CONTEXT;
+extern std::wstring LLM_CONTEXT_TEMPLATE;
 extern std::ofstream LOG_FILE;
 extern int STATUS_BAR_FONT_SIZE;
 extern float STATUS_BAR_COLOR[3];
@@ -1248,6 +1252,43 @@ void search_google_scholar(const std::wstring& search_string) {
 
 void search_libgen(const std::wstring& search_string) {
     search_custom_engine(search_string, LIBGEN_ADDRESS);
+}
+
+void open_selection_in_llm(const std::wstring& selected_text,
+                            const std::wstring& url_template,
+                            int include_context,
+                            const std::wstring& context_template,
+                            int current_page,
+                            const std::wstring& file_path) {
+    if (url_template.empty()) {
+        show_error_message(L"LLM URL is not configured. Please set llm_url_primary or llm_url_secondary in your config.");
+        return;
+    }
+    if (url_template.find(L"{query}") == std::wstring::npos) {
+        show_error_message(L"LLM URL template is missing the {query} placeholder.");
+        return;
+    }
+
+    std::wstring prompt = selected_text;
+    if (include_context && !context_template.empty()) {
+        std::wstring result = context_template;
+        auto replace_all = [](std::wstring& str, const std::wstring& from, const std::wstring& to) {
+            size_t pos = 0;
+            while ((pos = str.find(from, pos)) != std::wstring::npos) {
+                str.replace(pos, from.size(), to);
+                pos += to.size();
+            }
+        };
+        replace_all(result, L"{query}", selected_text);
+        replace_all(result, L"{page}", std::to_wstring(current_page));
+        replace_all(result, L"{file}", file_path);
+        prompt = result;
+    }
+
+    QString prompt_encoded = QUrl::toPercentEncoding(QString::fromStdWString(prompt));
+    QString url = QString::fromStdWString(url_template);
+    url.replace("{query}", prompt_encoded);
+    open_web_url(url);
 }
 
 

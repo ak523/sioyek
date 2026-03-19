@@ -38,6 +38,11 @@ extern std::wstring SEARCH_URLS[26];
 extern bool ALPHABETIC_LINK_TAGS;
 extern std::vector<AdditionalKeymapData> ADDITIONAL_KEYMAPS;
 
+extern std::wstring LLM_URL_PRIMARY;
+extern std::wstring LLM_URL_SECONDARY;
+extern int LLM_INCLUDE_CONTEXT;
+extern std::wstring LLM_CONTEXT_TEMPLATE;
+
 extern std::wstring DEFAULT_OPEN_FILE_PATH;
 extern bool ADD_NEWLINES_WHEN_COPYING_TEXT;
 extern float EPUB_WIDTH;
@@ -4422,6 +4427,37 @@ public:
     }
 };
 
+class OpenSelectionInLlmCommand : public Command {
+protected:
+    OpenSelectionInLlmCommand(std::string name, MainWidget* w) : Command(name, w) {};
+    void perform_with_url(const std::wstring& url_template) {
+        std::wstring selected_text = widget->get_selected_text();
+        if (selected_text.empty()) {
+            widget->set_status_message(L"No text selected");
+            return;
+        }
+        int page = widget->get_current_page_number();
+        std::wstring file_path = widget->doc() ? widget->doc()->get_path() : L"";
+        open_selection_in_llm(selected_text, url_template, LLM_INCLUDE_CONTEXT, LLM_CONTEXT_TEMPLATE, page, file_path);
+    }
+};
+
+class OpenSelectionInLlmPrimaryCommand : public OpenSelectionInLlmCommand {
+public:
+    static inline const std::string cname = "open_selection_in_llm_primary";
+    static inline const std::string hname = "Open selected text in primary LLM website";
+    OpenSelectionInLlmPrimaryCommand(MainWidget* w) : OpenSelectionInLlmCommand(cname, w) {};
+    void perform() { perform_with_url(LLM_URL_PRIMARY); }
+};
+
+class OpenSelectionInLlmSecondaryCommand : public OpenSelectionInLlmCommand {
+public:
+    static inline const std::string cname = "open_selection_in_llm_secondary";
+    static inline const std::string hname = "Open selected text in secondary LLM website";
+    OpenSelectionInLlmSecondaryCommand(MainWidget* w) : OpenSelectionInLlmCommand(cname, w) {};
+    void perform() { perform_with_url(LLM_URL_SECONDARY); }
+};
+
 class ScreenDownCommand : public Command {
 public:
     static inline const std::string cname = "screen_down";
@@ -7151,6 +7187,8 @@ CommandManager::CommandManager(ConfigManager* config_manager) {
     register_command<CommandPaletteCommand>();
     register_command<ExternalSearchCommand>();
     register_command<OpenSelectedUrlCommand>();
+    register_command<OpenSelectionInLlmPrimaryCommand>();
+    register_command<OpenSelectionInLlmSecondaryCommand>();
     register_command<ScreenDownCommand>();
     register_command<ScreenUpCommand>();
     register_command<NextChapterCommand>();

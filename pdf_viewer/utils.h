@@ -94,6 +94,12 @@ void open_file(const std::wstring& path, bool show_fail_message);
 void search_custom_engine(const std::wstring& search_string, const std::wstring& custom_engine_url);
 void search_google_scholar(const std::wstring& search_string);
 void search_libgen(const std::wstring& search_string);
+void open_selection_in_llm(const std::wstring& selected_text,
+                            const std::wstring& url_template,
+                            int include_context,
+                            const std::wstring& context_template,
+                            int current_page,
+                            const std::wstring& file_path);
 void index_references(fz_stext_page* page, int page_number, std::map<std::wstring, IndexedData>& indices);
 void get_flat_chars_from_stext_page(fz_stext_page* stext_page, std::vector<fz_stext_char*>& flat_chars, bool dehyphenate=false);
 //void get_flat_chars_from_stext_page_for_bib_detection(fz_stext_page* stext_page, std::vector<fz_stext_char*>& flat_chars);
