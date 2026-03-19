@@ -66,6 +66,11 @@ std::wstring EXECUTE_COMMANDS[26];
 std::wstring TEXT_HIGHLIGHT_URL = L"http://localhost:5000/";
 std::wstring PAPER_SEARCH_URL = L"https://search.fatcat.wiki/fatcat_release/_search?q=%{query}";
 
+std::wstring LLM_URL_PRIMARY = L"";
+std::wstring LLM_URL_SECONDARY = L"";
+int LLM_INCLUDE_CONTEXT = 0;
+std::wstring LLM_CONTEXT_TEMPLATE = L"{query}\n\n(Source: {file}, page {page})";
+
 std::wstring PAPER_SEARCH_URL_PATH = L"hits.hits[]._source.best_pdf_url";
 std::wstring PAPER_SEARCH_TILE_PATH = L"hits.hits[]._source.title";
 std::wstring PAPER_SEARCH_CONTRIB_PATH = L"hits.hits[]._source.contrib_names";
@@ -1053,6 +1058,10 @@ ConfigManager::ConfigManager(const Path& default_path, const Path& auto_path, co
     add_string(L"shift_middle_click_search_engine", &SHIFT_MIDDLE_CLICK_SEARCH_ENGINE);
     add_string(L"text_summary_url", &TEXT_HIGHLIGHT_URL);
     add_string(L"paper_search_url", &PAPER_SEARCH_URL);
+    add_string(L"llm_url_primary", &LLM_URL_PRIMARY);
+    add_string(L"llm_url_secondary", &LLM_URL_SECONDARY);
+    add_int(L"llm_include_context", &LLM_INCLUDE_CONTEXT, IntExtras{0, 1});
+    add_string(L"llm_context_template", &LLM_CONTEXT_TEMPLATE);
     add_string(L"papers_folder_path", &PAPERS_FOLDER_PATH);
     add_string(L"scan_path", &BOOK_SCAN_PATH);
     add_string(L"context_menu_items", &CONTEXT_MENU_ITEMS);
